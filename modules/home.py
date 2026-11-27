@@ -23,12 +23,11 @@ def _card(title: str, body: str, accent: str) -> str:
 
 def render(brand: dict) -> None:
     accent = brand["brand_colors"]["accent"]
-    name = brand["brand"]
 
     # ---- Hero -------------------------------------------------------------
     st.markdown(
         f"<h1 style='margin-bottom:0.2rem;'>Where should the next "
-        f"<span style='color:{accent}'>{name}</span> store open?</h1>"
+        f"<span style='color:{accent}'>flagship store</span> open?</h1>"
         f"<p style='font-size:1.15rem;color:#333;margin-top:0;'>"
         f"From a street address to a scored, financed deal memo in about "
         f"five minutes. Open data only, every number traceable.</p>",
@@ -51,7 +50,7 @@ def render(brand: dict) -> None:
             "A 6-step analyst funnel: Location, Market, Proximity, Footfall, "
             "Score, DCF Leasehold. It combines OpenStreetMap, Swiss BFS "
             "demographics, BAFU flood maps and a brand config that knows "
-            f"{name}'s competitors, partners and existing stores. "
+            "the brand's competitors, partners and existing stores. "
             "<b>Glass box</b>: every score shows its breakdown, every weight "
             "is adjustable in the sidebar.",
             "#1565C0",
@@ -81,8 +80,8 @@ def render(brand: dict) -> None:
         st.markdown("##### Red flags surface in step 1")
         st.image(
             str(ASSETS / "location_flood.jpg"),
-            caption="Limmatquai 28: high flood risk (BAFU) costs 15 points, and "
-            "an existing store 370 m away triggers a cannibalisation check.",
+            caption="Limmatquai 28: high flood risk (BAFU) costs 15 points before "
+            "any money is spent on a site visit.",
         )
     with i2:
         st.markdown("##### One score, fully explained")
