@@ -188,7 +188,7 @@ def main() -> None:
 
         # Slide 8 — Step 6 Pro-Forma
         print("\n[8/8] Step 6 · Pro-Forma + Step 7 · Export")
-        _click_button_with_text(page, "Pro-Forma")
+        _click_button_with_text(page, "DCF Leasehold")
         _wait(page, 5000)
         _shot(page, "07_step6_proforma", full_page=True)
 

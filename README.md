@@ -26,11 +26,11 @@ with all six steps and all twelve map layers. The interactive tool also runs loc
 
 ## What it does
 
-Three top-level tabs follow analyst **user stories**, not software features:
+A 🏠 **Start** tab introduces problem, approach and result. Three work tabs follow analyst **user stories**, not software features:
 
 | Tab | Workflow |
 |---|---|
-| 🔍 **New Site** | 7-step funnel — Location → Market → Proximity → Footfall → Site Score → Pro-Forma → Export |
+| 🔍 **New Site** | 6-step funnel — Location → Market → Proximity → Footfall → Site Score → DCF Leasehold |
 | 📋 **Pipeline** | Kanban board of in-flight sites *(scaffolded)* |
 | 🏢 **Portfolio** | Lease calendar + alerts for active stores *(scaffolded)* |
 
@@ -41,8 +41,8 @@ Three top-level tabs follow analyst **user stories**, not software features:
 3. **Proximity intelligence** — one OSM query, brand-aware 12-step classification into sport / symbiose / premium / competitor / negative / partner, distance-weighted scoring, competitor-saturation logic, cluster detection
 4. **Footfall** — amenity-richness Walk Score + transit accessibility
 5. **Site Score** — Glass-Box 0-100 with per-dimension breakdown, Premium Environment Index, BAFU flood penalty, sustainability adjustment (Bechtiger 2024 / ESI)
-6. **Leasehold Pro-Forma** — 5-yr DCF · NPV/IRR/payback · Bear/Base/Bull · live sensitivity sliders · retail KPIs (Occupancy Cost Ratio, Cash-on-Cash, Break-even sales)
-7. **Export** — PDF Site Report · PDF Deal Memo · PowerPoint Product Overview
+6. **DCF Leasehold** — 5-yr DCF · NPV/IRR/payback · Bear/Base/Bull · live sensitivity sliders · retail KPIs (Occupancy Cost Ratio, Cash-on-Cash, Break-even sales)
+7. **Export** — PDF Site Report · PDF Deal Memo · PowerPoint Product Overview *(currently hidden in the app; generators run via `sample_run.py`)*
 
 ### Map layers (Proximity tab)
 

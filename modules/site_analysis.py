@@ -61,14 +61,17 @@ STEP_LABELS = [
     "3. Proximity",
     "4. Footfall",
     "5. Score",
-    "6. Pro-Forma",
-    "7. Export",
+    "6. DCF Leasehold",
+    # "7. Export" is disabled and hidden (decision T.S., 2026-11-27).
+    # _step7_export stays in the code; re-add the label to restore it.
 ]
+LAST_STEP = len(STEP_LABELS)
 
 
 def render(brand: dict, weights: dict) -> None:
     site = st.session_state.site
-    current = site.get("step", 1)
+    current = min(site.get("step", 1), LAST_STEP)
+    site["step"] = current
 
     _render_progress_bar(current)
     st.write("")
@@ -80,7 +83,6 @@ def render(brand: dict, weights: dict) -> None:
         4: _step4_footfall,
         5: _step5_score,
         6: _step6_pro_forma,
-        7: _step7_export,
     }[current](brand, weights)
 
     _render_nav(site, current)
@@ -114,10 +116,11 @@ def _render_progress_bar(current: int) -> None:
         elif complete:
             icon = "✓"
         else:
-            icon = str(i)
+            icon = ""
 
         btn_type = "primary" if is_current else "secondary"
-        label_text = f"{icon}  {label.split('. ', 1)[-1]}"
+        name = label.split('. ', 1)[-1]
+        label_text = f"{icon}  {name}" if icon else name
 
         with cols[i - 1]:
             st.markdown("<div class='stepnav-button'>", unsafe_allow_html=True)
@@ -127,7 +130,7 @@ def _render_progress_bar(current: int) -> None:
                 use_container_width=True,
                 type=btn_type,
                 disabled=gate_proforma,
-                help=("Pro-Forma is gated when Site Score < 50."
+                help=("DCF Leasehold is gated when Site Score < 50."
                       if gate_proforma else "Click to jump to this step."),
             )
             st.markdown("</div>", unsafe_allow_html=True)
@@ -148,12 +151,12 @@ def _render_nav(site: dict, current: int) -> None:
         # Pro-Forma gate: Adjusted Site Score >= 50 required
         if current == 5 and site.get("score") is not None and site["score"] < 50:
             st.button(
-                "🔒 Pro-Forma locked (Score < 50)",
+                "🔒 DCF Leasehold locked (Score < 50)",
                 disabled=True, key=f"next_locked_{current}",
                 help="deep financial modelling only for "
                      "sites with adjusted Score ≥ 50 (after flood-risk penalty).",
             )
-        elif current < 7 and unlocked:
+        elif current < LAST_STEP and unlocked:
             if st.button("Next →", type="primary", key=f"next_{current}"):
                 site["step"] = current + 1
                 st.rerun()

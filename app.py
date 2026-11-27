@@ -6,7 +6,8 @@ retail real estate specialist at a premium sportswear brand (On).
 Run:
     streamlit run app.py
 
-Three top-level tabs follow user stories, not features:
+Top-level tabs follow user stories, not features:
+    🏠 Start      — problem / approach / result teaser
     🔍 New Site   — 7-step funnel from address to deal memo
     📋 Pipeline   — Kanban board of in-flight sites
     🏢 Portfolio  — Lease calendar and alerts for active stores
@@ -15,7 +16,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from modules import pipeline, portfolio, site_analysis
+from modules import home, pipeline, portfolio, site_analysis
 from utils.config import load_brand, load_weights
 
 # ---------------------------------------------------------------------------
@@ -191,12 +192,15 @@ with st.sidebar:
 # Top-level tabs
 # ---------------------------------------------------------------------------
 
-tab_new, tab_pipeline, tab_portfolio = st.tabs([
+tab_home, tab_new, tab_pipeline, tab_portfolio = st.tabs([
+    "🏠  Start",
     "🔍  New Site",
     "📋  Pipeline",
     "🏢  Portfolio",
 ])
 
+with tab_home:
+    home.render(BRAND)
 with tab_new:
     site_analysis.render(BRAND, st.session_state.weights)
 with tab_pipeline:
