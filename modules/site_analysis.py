@@ -11,6 +11,7 @@ auto-injects business-interruption insurance into the Pro-Forma.
 """
 from __future__ import annotations
 
+import html
 from dataclasses import asdict
 from datetime import datetime
 
@@ -559,39 +560,119 @@ def _render_sustainability_inputs(site: dict) -> None:
         )
 
 
+# ---------------------------------------------------------------------------
+# Clean HTML tables / cards (Step 5). Plain HTML instead of st.dataframe /
+# st.metric so rows get fine rules, equal card heights and no clipped labels.
+# ---------------------------------------------------------------------------
+
+_TABLE_CSS = (
+    "<style>"
+    ".rsi-table{width:100%;border-collapse:collapse;font-size:0.9rem;"
+    "margin:4px 0 12px 0;background:#FFF;}"
+    ".rsi-table th{text-align:left;font-size:0.72rem;font-weight:700;"
+    "letter-spacing:0.06em;text-transform:uppercase;color:#555;"
+    "border-bottom:1.5px solid #1A1A1A;padding:8px 10px;}"
+    ".rsi-table td{border-bottom:1px solid #E3E3E3;padding:7px 10px;"
+    "vertical-align:middle;color:#1A1A1A;}"
+    ".rsi-table tr:last-child td{border-bottom:none;}"
+    ".rsi-table .num{text-align:right;font-variant-numeric:tabular-nums;"
+    "white-space:nowrap;}"
+    ".rsi-table tr.total td{border-top:1.5px solid #1A1A1A;font-weight:700;}"
+    ".rsi-table tr.sub td{background:#FAFAFA;font-weight:600;}"
+    ".rsi-table .muted{color:#666;}"
+    ".rsi-bar{position:relative;height:12px;background:#F1F1F1;"
+    "border-radius:2px;min-width:120px;}"
+    ".rsi-bar .zero{position:absolute;top:-3px;bottom:-3px;width:1px;"
+    "background:#9E9E9E;}"
+    ".rsi-bar .fill{position:absolute;top:0;bottom:0;border-radius:2px;}"
+    ".rsi-cards{display:grid;gap:12px;margin:6px 0 14px 0;}"
+    ".rsi-card{background:#FFF;border:1px solid #E3E3E3;border-radius:8px;"
+    "padding:14px 16px;text-align:center;display:flex;flex-direction:column;"
+    "justify-content:center;}"
+    ".rsi-card .lbl{font-size:0.72rem;font-weight:700;letter-spacing:0.06em;"
+    "text-transform:uppercase;color:#555;margin-bottom:6px;}"
+    ".rsi-card .val{font-size:2.6rem;font-weight:700;line-height:1.05;}"
+    ".rsi-card .val small{font-size:1.1rem;color:#333;font-weight:600;}"
+    ".rsi-card .note{font-size:0.8rem;color:#444;margin-top:6px;}"
+    "</style>"
+)
+
+
+def _esc(v) -> str:
+    return html.escape(str(v))
+
+
+def _html_table(headers: list[str], rows: list[list], num_cols: set[int] = frozenset(),
+                row_classes: list[str] | None = None,
+                raw_cols: set[int] = frozenset()) -> str:
+    """Build a compact HTML table. Cells in `raw_cols` are inserted unescaped."""
+    head = "".join(
+        f"<th class='{'num' if i in num_cols else ''}'>{_esc(h)}</th>"
+        for i, h in enumerate(headers)
+    )
+    body = []
+    for r_i, row in enumerate(rows):
+        cls = row_classes[r_i] if row_classes else ""
+        cells = "".join(
+            f"<td class='{'num' if i in num_cols else ''}'>"
+            f"{c if i in raw_cols else _esc(c)}</td>"
+            for i, c in enumerate(row)
+        )
+        body.append(f"<tr class='{cls}'>{cells}</tr>")
+    return (f"<table class='rsi-table'><thead><tr>{head}</tr></thead>"
+            f"<tbody>{''.join(body)}</tbody></table>")
+
+
+def _bar_cell(value: float, lo: float, hi: float) -> str:
+    """Horizontal bar around a zero line, scaled to [lo, hi]."""
+    span = (hi - lo) or 1.0
+    zero = (0 - lo) / span * 100
+    start = (min(0, value) - lo) / span * 100
+    width = abs(value) / span * 100
+    color = "#00C853" if value >= 0 else "#D32F2F"
+    return (f"<div class='rsi-bar'><div class='fill' style='left:{start:.2f}%;"
+            f"width:{width:.2f}%;background:{color};'></div>"
+            f"<div class='zero' style='left:{zero:.2f}%;'></div></div>")
+
+
+def _cards(cards: list[str], cols: int = 3) -> str:
+    return (f"<div class='rsi-cards' style='grid-template-columns:repeat({cols},1fr);'>"
+            + "".join(cards) + "</div>")
+
+
+def _card(label: str, value_html: str, note: str = "") -> str:
+    return (f"<div class='rsi-card'><div class='lbl'>{_esc(label)}</div>"
+            f"<div class='val'>{value_html}</div>"
+            + (f"<div class='note'>{note}</div>" if note else "")
+            + "</div>")
+
+
 def _render_sustainability_panel(result: SustainabilityResult,
                                    base_score: int, esi_score: int) -> None:
     st.markdown("##### 🌱 Sustainability adjustment · Bechtiger 2024 / ESI")
-    c1, c2, c3 = st.columns([2, 2, 3])
-    c1.metric("Base score (after flood)", f"{base_score}/100")
-    c2.metric(
-        "Sustainability Δ", f"{result.score_delta:+d}",
-        delta=f"{result.rent_delta_pct:+.1f}% rent",
-        delta_color="normal" if result.score_delta >= 0 else "inverse",
-        help="Additive to the 100-pt base score.",
-    )
     esi_color = ("#00C853" if esi_score >= 75
                   else "#F9A825" if esi_score >= 50 else "#D32F2F")
-    c3.markdown(
-        f"<div style='padding:6px 0;'>"
-        f"<div style='font-size:0.75rem;color:#222;font-weight:600;"
-        f"letter-spacing:0.05em;'>ESI-ADJUSTED SCORE</div>"
-        f"<div style='font-size:2.4rem;color:{esi_color};font-weight:700;"
-        f"line-height:1.0;'>{esi_score}<span style='font-size:1.1rem;"
-        f"color:#333;'> (base+Δ)</span></div></div>",
-        unsafe_allow_html=True,
-    )
+    delta_color = "#2E7D32" if result.score_delta >= 0 else "#D32F2F"
+    st.markdown(_TABLE_CSS + _cards([
+        _card("Base score (after flood)", f"{base_score}<small>/100</small>"),
+        _card("Sustainability Δ",
+              f"<span style='color:{delta_color}'>{result.score_delta:+d}</span>"
+              f"<small> pts</small>",
+              f"rent effect {result.rent_delta_pct:+.1f}%"),
+        _card("ESI-adjusted score",
+              f"<span style='color:{esi_color}'>{esi_score}</span>"
+              f"<small>/100</small>", "base + Δ"),
+    ]), unsafe_allow_html=True)
 
-    rows = []
-    for f in result.factors:
-        rows.append({
-            "Factor": f.name,
-            "Setting": f.label,
-            "Score Δ": f"{f.score_delta:+d} pts",
-            "Rent Δ": f"{f.rent_delta_pct:+.1f}%" if f.rent_delta_pct else "—",
-            "Evidence": f.evidence,
-        })
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    rows = [[
+        f.name, f.label, f"{f.score_delta:+d} pts",
+        f"{f.rent_delta_pct:+.1f}%" if f.rent_delta_pct else "—",
+        f.evidence,
+    ] for f in result.factors]
+    st.markdown(_html_table(
+        ["Factor", "Setting", "Score Δ", "Rent Δ", "Evidence"], rows,
+        num_cols={2, 3},
+    ), unsafe_allow_html=True)
     st.caption(METHODOLOGY_NOTE)
 
 
@@ -1280,48 +1361,23 @@ def _step5_score(brand: dict, weights: dict) -> None:
     site["sustainability_result"] = sust_result
 
     # Headline
-    col_score, col_verdict, col_pei = st.columns([2, 2, 2])
     color = ("#00C853" if adjusted_total >= 75
               else "#F9A825" if adjusted_total >= 50 else "#D32F2F")
     verdict = ("🟢 Go" if adjusted_total >= 75
                 else "🟡 Vertiefte Prüfung" if adjusted_total >= 50
                 else "🔴 No-Go")
-    with col_score:
-        st.markdown(
-            f"<div style='text-align:center;padding:18px 0;'>"
-            f"<div style='font-size:0.85rem;color:#222;font-weight:600;"
-            f"letter-spacing:0.05em;'>SITE SCORE</div>"
-            f"<div style='font-size:3.6rem;color:{color};font-weight:700;"
-            f"line-height:1.0;'>{adjusted_total}<span style='font-size:1.5rem;"
-            f"color:#333;'>/100</span></div>"
-            + (f"<div style='font-size:0.8rem;color:#333;margin-top:6px;'>"
-                f"raw {raw_total} {flood_penalty:+d} flood = "
-                f"<b>{adjusted_total}</b></div>"
-                if flood_penalty else "")
-            + "</div>",
-            unsafe_allow_html=True,
-        )
-    with col_verdict:
-        st.markdown(
-            f"<div style='text-align:center;padding:18px 0;'>"
-            f"<div style='font-size:0.85rem;color:#222;font-weight:600;"
-            f"letter-spacing:0.05em;'>VERDICT</div>"
-            f"<div style='font-size:2rem;font-weight:700;margin-top:14px;'>"
-            f"{verdict}</div></div>",
-            unsafe_allow_html=True,
-        )
-    with col_pei:
-        pei_color = ("#00C853" if result.pei >= 7
-                      else "#F9A825" if result.pei >= 5 else "#D32F2F")
-        st.markdown(
-            f"<div style='text-align:center;padding:18px 0;'>"
-            f"<div style='font-size:0.85rem;color:#222;font-weight:600;"
-            f"letter-spacing:0.05em;'>PREMIUM ENV. INDEX</div>"
-            f"<div style='font-size:3.6rem;color:{pei_color};font-weight:700;"
-            f"line-height:1.0;'>{result.pei:.1f}<span style='font-size:1.5rem;"
-            f"color:#333;'>/10</span></div></div>",
-            unsafe_allow_html=True,
-        )
+    pei_color = ("#00C853" if result.pei >= 7
+                  else "#F9A825" if result.pei >= 5 else "#D32F2F")
+    score_note = (f"raw {raw_total} {flood_penalty:+d} flood = <b>{adjusted_total}</b>"
+                  if flood_penalty else "no flood penalty")
+    st.markdown(_TABLE_CSS + _cards([
+        _card("Site score", f"<span style='color:{color}'>{adjusted_total}</span>"
+              f"<small>/100</small>", score_note),
+        _card("Verdict", f"<span style='font-size:1.35rem;white-space:nowrap;'>{_esc(verdict)}</span>",
+              "Go ≥ 75 · review 50–74 · No-Go &lt; 50"),
+        _card("Premium env. index", f"<span style='color:{pei_color}'>"
+              f"{result.pei:.1f}</span><small>/10</small>"),
+    ]), unsafe_allow_html=True)
 
     # Note: flood-risk verbal panel is intentionally NOT repeated here —
     # see Step 1 for the full flood-risk panel (recommendation, insurance,
@@ -1354,75 +1410,66 @@ def _step5_score(brand: dict, weights: dict) -> None:
     # Glass Box
     st.markdown("##### Score breakdown · Glass Box")
     dims = result.dimensions
-    rows = [{
-        "Dimension": k.replace("_", " ").title(),
-        "Score (0-100)": round(d["norm"], 1),
-        "Weight": d["weight"],
-        "Contribution": round(d["contribution"], 1),
-    } for k, d in dims.items()]
-
+    contribs = [d["contribution"] for d in dims.values()] + [float(flood_penalty)]
+    lo, hi = min(0.0, min(contribs)), max(1.0, max(contribs))
+    rows, classes = [], []
+    for k, d in sorted(dims.items(), key=lambda kv: -kv[1]["contribution"]):
+        rows.append([
+            k.replace("_", " ").title(), f"{d['norm']:.0f}", f"{d['weight']:.0%}",
+            f"{d['contribution']:+.1f}", _bar_cell(d["contribution"], lo, hi),
+        ])
+        classes.append("")
     if flood_penalty:
-        rows.append({
-            "Dimension": "Flood risk (post-agg)",
-            "Score (0-100)": "—",
-            "Weight": "—",
-            "Contribution": float(flood_penalty),
-        })
-
-    df = pd.DataFrame(rows).sort_values("Contribution", ascending=True)
-
-    fig = go.Figure()
-    text_labels = []
-    for _, r in df.iterrows():
-        if r["Score (0-100)"] == "—":
-            text_labels.append(f"{r['Contribution']:+.0f} pts (flood penalty)")
-        else:
-            text_labels.append(
-                f"{r['Contribution']:.1f} pts "
-                f"({r['Score (0-100)']:.0f}/100 × {r['Weight']:.0%})"
-            )
-    fig.add_trace(go.Bar(
-        x=df["Contribution"], y=df["Dimension"], orientation="h",
-        text=text_labels, textposition="outside",
-        marker_color=["#00C853" if c >= 0 else "#D32F2F" for c in df["Contribution"]],
-    ))
-    fig.update_layout(
-        height=420, margin=dict(l=20, r=160, t=20, b=20),
-        xaxis_title="Contribution to Site Score (post-flood)",
-        showlegend=False,
-        xaxis=dict(range=[min(-25, df["Contribution"].min() * 1.3),
-                           max(30, df["Contribution"].max() * 1.4)]),
-    )
-    st.plotly_chart(fig, use_container_width=True)
+        rows.append(["Flood risk (post-aggregation)", "—", "—",
+                     f"{flood_penalty:+.1f}", _bar_cell(flood_penalty, lo, hi)])
+        classes.append("")
+    rows.append(["Site score", "", "", f"{adjusted_total}", ""])
+    classes.append("total")
+    st.markdown(_TABLE_CSS + _html_table(
+        ["Dimension", "Score 0–100", "Weight", "Pts", "Contribution"], rows,
+        num_cols={1, 2, 3}, raw_cols={4}, row_classes=classes,
+    ), unsafe_allow_html=True)
+    st.caption("Pts = score × weight. All bars share one scale; the grey line marks 0.")
 
     with st.expander("Per-dimension sub-scores"):
+        rows, classes = [], []
         for key, d in dims.items():
-            st.markdown(
-                f"**{key.replace('_', ' ').title()}** · "
-                f"{d['norm']:.1f}/100 × {d['weight']:.0%} = "
-                f"**{d['contribution']:.1f}** pts"
-            )
+            rows.append([_esc(key.replace("_", " ").title()),
+                         f"{d['norm']:.1f}/100 × {d['weight']:.0%}",
+                         f"{d['contribution']:+.1f} pts"])
+            classes.append("sub")
             for sub_key, sub_val in d["sub"].items():
                 if sub_key == "_note":
-                    st.caption(f"_{sub_val}_")
+                    rows.append([f"<span class='muted'><i>{_esc(sub_val)}</i></span>",
+                                 "", ""])
+                    classes.append("")
                     continue
                 val, display = (sub_val if isinstance(sub_val, tuple)
                                 else (sub_val, str(sub_val)))
-                if val is None:
-                    st.write(f"  • {sub_key}: {display}")
-                else:
-                    st.write(f"  • {sub_key}: {display} → {val:.1f}/100")
-            st.write("")
+                rows.append([f"&nbsp;&nbsp;&nbsp;{_esc(sub_key)}", _esc(display),
+                             "" if val is None else f"{val:.1f}/100"])
+                classes.append("")
+        st.markdown(_TABLE_CSS + _html_table(
+            ["Dimension / input", "Value", "Normalised"], rows,
+            num_cols={2}, raw_cols={0, 1}, row_classes=classes,
+        ), unsafe_allow_html=True)
 
     with st.expander("Premium Environment Index breakdown"):
-        for k, (pts, display) in result.pei_breakdown.items():
-            st.write(f"  • {k}: {display} → {pts:.1f} pts")
-        st.write(f"  **PEI total: {result.pei:.1f}/10**")
+        rows = [[k, display, f"{pts:.1f}"]
+                for k, (pts, display) in result.pei_breakdown.items()]
+        rows.append(["PEI total", "", f"{result.pei:.1f} / 10"])
+        st.markdown(_TABLE_CSS + _html_table(
+            ["Component", "Value", "Pts"], rows, num_cols={2},
+            row_classes=[""] * (len(rows) - 1) + ["total"],
+        ), unsafe_allow_html=True)
 
     if result.cluster_extras:
         with st.expander("Cluster penalties applied"):
-            for k, v in result.cluster_extras.items():
-                st.write(f"  • {k.replace('_', ' ').title()}: {v:+.1f} pts")
+            rows = [[k.replace("_", " ").title(), f"{v:+.1f}"]
+                    for k, v in result.cluster_extras.items()]
+            st.markdown(_TABLE_CSS + _html_table(
+                ["Cluster", "Pts"], rows, num_cols={1},
+            ), unsafe_allow_html=True)
 
     # -------------------------------------------------------------------
     # 🗺️ Site Overview Map — every analytical layer in one view
