@@ -86,18 +86,30 @@
 <section>
   <div class="wrap">
     <h2>What it does</h2>
-    <p class="lead">A seven-step funnel that mirrors a retail analyst's daily workflow,
-       from a broker lead to a deal memo — every score fully inspectable (glass-box).</p>
+    <p class="lead">A six-step funnel that mirrors a retail analyst's daily workflow,
+       from a broker lead to a financed lease decision — every score fully inspectable (glass-box).</p>
     <ul class="feat">
       <li><b>Location</b> — geocode + map + 10-min walking isochrone + BAFU flood check</li>
       <li><b>Market</b> — BFS demographics, Kaufkraft, premium-environment signal</li>
       <li><b>Proximity</b> — brand-aware OSM POI classification (sport / symbiose / competitor …)</li>
       <li><b>Footfall</b> — amenity-richness Walk Score + transit access</li>
       <li><b>Site Score</b> — weighted 0-100, flood penalty, sustainability adjustment</li>
-      <li><b>Leasehold Pro-Forma</b> — 5-yr DCF, NPV/IRR, occupancy-cost ratio</li>
-      <li><b>Export</b> — PDF site report, deal memo, PowerPoint overview</li>
+      <li><b>DCF Leasehold</b> — 5-yr DCF, NPV/IRR, occupancy-cost ratio</li>
       <li><b>Brand-neutral</b> — swap one JSON config to retarget any retailer</li>
     </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Start — <span class="accent">problem, approach, result</span></h2>
+    <p class="lead">The app opens on a Start tab that explains in one screen why the
+       tool exists and invites visitors to run one site through the funnel.</p>
+    <figure>
+      <img src="screenshots/start_tab.jpg" alt="Start tab with problem, approach and result cards next to a shop-density heatmap">
+      <figcaption>Problem · approach · result next to the Altstadt shop-density heatmap,
+        followed by two teaser screenshots and a call to action.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -163,19 +175,21 @@
        and Bechtiger-2024 / ESI sustainability adjustment applied transparently.</p>
     <figure>
       <img src="screenshots/step5_score.png" alt="Step 5 glass-box score breakdown">
-      <figcaption>Per-dimension contribution breakdown · Premium Environment Index · verdict.</figcaption>
+      <figcaption>Site score, verdict and Premium Environment Index as equal cards ·
+        sustainability adjustment (base + Δ) · ruled factor table · per-dimension
+        Glass-Box table with inline contribution bars below.</figcaption>
     </figure>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <h2>Step 6 — <span class="accent">Leasehold Pro-Forma</span></h2>
+    <h2>Step 6 — <span class="accent">DCF Leasehold</span></h2>
     <p class="lead">A leasehold cashflow model (On leases, doesn't buy) — 5-year
        DCF with NPV / IRR / payback, Bear/Base/Bull scenarios, live sensitivity
        sliders, and retail KPIs (Occupancy Cost Ratio, Cash-on-Cash, Break-even sales).</p>
     <figure>
-      <img src="screenshots/step6_proforma.png" alt="Step 6 leasehold pro-forma DCF and KPIs">
+      <img src="screenshots/step6_dcf_leasehold.png" alt="Step 6 DCF Leasehold inputs and KPIs">
       <figcaption>Year-0 CAPEX = fit-out · rent escalation modelled · Occupancy
         Cost Ratio benchmarked against the &lt;10% premium-retail target.</figcaption>
     </figure>
