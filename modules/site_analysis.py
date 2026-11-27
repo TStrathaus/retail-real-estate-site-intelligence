@@ -1727,7 +1727,7 @@ def _step6_pro_forma(brand: dict, _weights: dict) -> None:
         "Cumulative": [round(v, 0) for v in base_pf.cumulative],
     }
     cf_df = pd.DataFrame(cf_rows).set_index("Year").T
-    cf_df = cf_df.applymap(lambda v: f"{int(v):,}".replace(",", " "))
+    cf_df = cf_df.map(lambda v: f"{int(v):,}".replace(",", " "))
     st.dataframe(cf_df, use_container_width=True)
 
     # Cashflow chart
