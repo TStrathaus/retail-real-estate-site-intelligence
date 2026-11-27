@@ -38,8 +38,8 @@ def render(brand: dict) -> None:
     with left:
         st.markdown(_card(
             "THE PROBLEM",
-            "A premium store lease runs 10 years and costs millions. Yet the "
-            "decision often rests on a site visit, gut feeling and a broker "
+            "A premium store lease runs 10 years and costs millions. A "
+            "decision can't rest on a site visit, gut feeling and a broker "
             "exposé. Competitors, flood risk, footfall and cannibalisation of "
             "existing stores are checked late, or not at all.",
             "#C62828",
