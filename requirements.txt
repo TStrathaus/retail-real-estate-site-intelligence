@@ -29,3 +29,4 @@ contextily>=1.5          # OSM tile basemap for PDF static maps
 # --- export ---
 reportlab>=4.2           # PDF Site Report + Deal Memo
 python-pptx>=1.0         # Product Overview deck
+# redeploy marker 2026-11-27 (forces Streamlit Cloud restart)
