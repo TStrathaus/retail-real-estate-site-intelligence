@@ -111,8 +111,9 @@ to retarget any retailer.
 ## Project structure
 
 ```
-app.py                  Streamlit entry · 3-tab nav
-modules/                Tab views (site_analysis · pipeline · portfolio)
+app.py                  Streamlit entry · 4-tab nav (Start + 3 work tabs)
+modules/                Tab views (home · site_analysis · pipeline · portfolio)
+assets/home/            Start-tab images
 utils/                  geocoding · OSM classification · scoring · DCF · flood ·
                         sustainability · charts · PDF/PPT export
 data/config/            on_brand.json (brand config) · score_weights.json

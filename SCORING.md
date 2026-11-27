@@ -200,7 +200,7 @@ Transit Score is unchanged — central Zurich legitimately maxes out at
 
 ---
 
-## 7. Leasehold Pro-Forma (Step 6 — *not* a property purchase)
+## 7. Leasehold Pro-Forma (Step 6 "DCF Leasehold" — *not* a property purchase)
 
 On runs a **DTC strategy on leased premises** — the tool models a
 leasehold cashflow, not a real-estate purchase. Year-0 CAPEX is fit-out
